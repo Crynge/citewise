@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citewise · AI search visibility</title>
+<style>
+  :root { --bg:#0b0d12; --panel:#131722; --line:#232a3a; --text:#e8ecf4; --muted:#8a94a8;
+          --accent:#7c5cff; --accent2:#22d3ee; --good:#34d399; --bad:#f87171; --warn:#fbbf24; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f6f7fb; --panel:#fff; --line:#e3e6ee; --text:#111827; --muted:#5b6475; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+         background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:12px; padding:18px 28px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; letter-spacing:.2px; }
+  header .dot { width:28px; height:28px; border-radius:8px;
+                background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+  header select { margin-left:auto; background:var(--panel); color:var(--text); border:1px solid var(--line);
+                  border-radius:8px; padding:6px 10px; }
+  main { padding:24px 28px; display:grid; gap:18px; grid-template-columns:repeat(12,1fr); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .span-3 { grid-column:span 3; } .span-4 { grid-column:span 4; } .span-6 { grid-column:span 6; }
+  .span-8 { grid-column:span 8; } .span-12 { grid-column:span 12; }
+  @media (max-width: 900px) { .span-3,.span-4,.span-6,.span-8 { grid-column:span 12; } }
+  .kpi .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.6px; }
+  .kpi .value { font-size:30px; font-weight:700; margin-top:4px; }
+  .score { font-size:56px; font-weight:800;
+           background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text;
+           background-clip:text; color:transparent; }
+  h2 { font-size:14px; margin:0 0 12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  tr.me td { font-weight:700; }
+  .bar { height:8px; background:var(--line); border-radius:99px; overflow:hidden; min-width:80px; }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .insight { padding:12px 0; border-bottom:1px solid var(--line); }
+  .insight:last-child { border-bottom:none; }
+  .insight b { display:block; margin-bottom:4px; }
+  .insight ul { margin:6px 0 0 18px; padding:0; color:var(--muted); }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid var(--line);
+          color:var(--muted); margin-right:6px; }
+  .p1 { color:var(--bad); border-color:var(--bad); } .p2 { color:var(--warn); border-color:var(--warn); }
+  .empty { color:var(--muted); padding:40px; text-align:center; }
+  svg text { fill:var(--muted); font-size:11px; }
+  details { border-bottom:1px solid var(--line); padding:8px 0; }
+  summary { cursor:pointer; }
+  pre { white-space:pre-wrap; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="dot"></div>
+  <h1>Citewise</h1>
+  <span id="project" class="pill"></span>
+  <select id="runs" aria-label="Run"></select>
+</header>
+<main id="app"><div class="card span-12 empty">Loading…</div></main>
+<script>
+const $ = (s) => document.querySelector(s);
+const pct = (x) => x == null ? "–" : Math.round(x * 100) + "%";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function get(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+  return r.json();
+}
+
+function trendChart(points) {
+  if (points.length < 2) return '<div class="empty">Run Citewise again to see a trend.</div>';
+  const w = 640, h = 180, p = 28;
+  const xs = (i) => p + i * (w - 2 * p) / (points.length - 1);
+  const ys = (v) => h - p - v / 100 * (h - 2 * p);
+  const path = points.map((pt, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(pt.visibility).toFixed(1)}`).join(" ");
+  const area = `${path} L${xs(points.length - 1)},${h - p} L${xs(0)},${h - p} Z`;
+  const dots = points.map((pt, i) => `<circle cx="${xs(i)}" cy="${ys(pt.visibility)}" r="3.5" fill="#7c5cff"><title>Run ${pt.run}: ${pt.visibility}</title></circle>`).join("");
+  const grid = [0, 25, 50, 75, 100].map(v => `<line x1="${p}" x2="${w - p}" y1="${ys(v)}" y2="${ys(v)}" stroke="currentColor" opacity=".08"/><text x="4" y="${ys(v) + 4}">${v}</text>`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Visibility score over time">
+    <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7c5cff" stop-opacity=".35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#g)"/><path d="${path}" fill="none" stroke="#7c5cff" stroke-width="2.5"/>${dots}</svg>`;
+}
+
+function render(s, trend, answers) {
+  const b = s.brand;
+  $("#project").textContent = s.run.project;
+  const lb = s.leaderboard.map((r, i) => `<tr class="${r.entity === b.entity ? "me" : ""}"><td>${i + 1}</td><td>${esc(r.entity)}</td>
+    <td>${r.visibility}</td><td><div class="bar"><i style="width:${r.visibility}%"></i></div></td><td>${pct(r.mention_rate)}</td><td>${pct(r.citation_rate)}</td><td>${pct(r.share_of_voice)}</td></tr>`).join("");
+  const eng = Object.entries(s.by_engine).sort((a, z) => z[1].visibility - a[1].visibility).map(([n, m]) =>
+    `<tr><td>${esc(n)}</td><td>${m.visibility}</td><td><div class="bar"><i style="width:${m.visibility}%"></i></div></td><td>${pct(m.mention_rate)}</td><td>${pct(m.citation_rate)}</td></tr>`).join("");
+  const ins = s.insights.map(i => `<div class="insight"><span class="pill p${i.priority}">P${i.priority}</span><b>${esc(i.title)}</b>${esc(i.detail)}
+    <ul>${i.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>`).join("") || '<div class="empty">Nothing urgent. Nice.</div>';
+  const ans = answers.slice(0, 60).map(a => {
+    const me = a.mentions.find(m => m.entity === b.entity);
+    return `<details><summary><span class="pill">${esc(a.engine)}</span>${esc(a.prompt)} ${me ? "✅" : "❌"}</summary>
+      <pre>${esc(a.error || a.text)}</pre>${a.citations.length ? `<div>${a.citations.map(c => `<span class="pill">${esc(c.domain)}</span>`).join("")}</div>` : ""}</details>`;
+  }).join("");
+  $("#app").innerHTML = `
+    <div class="card span-4 kpi"><div class="label">Visibility score</div><div class="score">${b.visibility}</div><div class="label">out of 100 · ${s.answers} answers</div></div>
+    <div class="card span-8"><h2>Score over time</h2>${trendChart(trend)}</div>
+    <div class="card span-3 kpi"><div class="label">Named in answers</div><div class="value">${pct(b.mention_rate)}</div></div>
+    <div class="card span-3 kpi"><div class="label">Your site cited</div><div class="value">${pct(b.citation_rate)}</div></div>
+    <div class="card span-3 kpi"><div class="label">Share of voice</div><div class="value">${pct(b.share_of_voice)}</div></div>
+    <div class="card span-3 kpi"><div class="label">Avg position</div><div class="value">${b.avg_position ?? "–"}</div></div>
+    <div class="card span-6"><h2>Leaderboard</h2><table><tr><th>#</th><th>Brand</th><th>Score</th><th></th><th>Named</th><th>Cited</th><th>SoV</th></tr>${lb}</table></div>
+    <div class="card span-6"><h2>By engine</h2><table><tr><th>Engine</th><th>Score</th><th></th><th>Named</th><th>Cited</th></tr>${eng}</table></div>
+    <div class="card span-6"><h2>What to do next</h2>${ins}</div>
+    <div class="card span-6"><h2>Answers</h2>${ans}</div>`;
+}
+
+async function load(runId) {
+  try {
+    const [s, trend] = await Promise.all([get(runId ? `/api/runs/${runId}` : "/api/runs/latest"), get("/api/trend")]);
+    const answers = await get(`/api/runs/${s.run.id}/answers`);
+    render(s, trend, answers);
+    $("#runs").value = s.run.id;
+  } catch (e) {
+    $("#app").innerHTML = `<div class="card span-12 empty">${esc(e.message)}</div>`;
+  }
+}
+
+(async () => {
+  try {
+    const runs = await get("/api/runs");
+    $("#runs").innerHTML = runs.slice().reverse().map(r => `<option value="${r.id}">Run #${r.id} · ${r.started_at.slice(0, 16).replace("T", " ")}</option>`).join("");
+    $("#runs").onchange = (e) => load(e.target.value);
+  } catch (_) {}
+  load();
+})();
+</script>
+</body>
+</html>

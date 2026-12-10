@@ -1,0 +1,27 @@
+# Copy to .github/workflows/citewise.yml in your own repo to track AI visibility every Monday.
+name: AI visibility
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "citewise @ git+https://github.com/Crynge/citewise"
+      - uses: actions/cache@v4
+        with:
+          path: citewise.db
+          key: citewise-db-${{ github.run_id }}
+          restore-keys: citewise-db-
+      - run: citewise run citewise.toml --quiet > report.md
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: cat report.md >> "$GITHUB_STEP_SUMMARY"

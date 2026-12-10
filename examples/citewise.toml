@@ -1,0 +1,52 @@
+# Citewise project file. Docs: https://github.com/Crynge/citewise/tree/main/docs
+name = "My brand in AI search"
+
+[brand]
+name = "Your Brand"
+aliases = ["YourBrand", "Your Brand Inc"]
+domains = ["yourbrand.com"]
+
+[[competitors]]
+name = "Competitor One"
+domains = ["competitorone.com"]
+
+[[competitors]]
+name = "Competitor Two"
+domains = ["competitortwo.com"]
+
+# Write prompts the way your buyers ask AI assistants. Topics group them in reports.
+[[prompts]]
+text = "What are the best tools for <your category> in 2026?"
+topic = "category"
+
+[[prompts]]
+text = "Your Brand vs Competitor One: which is better for a small team?"
+topic = "comparison"
+intent = "evaluation"
+
+# Engines read their API keys from the environment (OPENAI_API_KEY, ANTHROPIC_API_KEY,
+# GEMINI_API_KEY, PERPLEXITY_API_KEY). Remove any you don't use.
+[[engines]]
+name = "chatgpt"
+provider = "openai"
+model = "gpt-4.1-mini"
+
+[[engines]]
+name = "perplexity"
+provider = "perplexity"
+model = "sonar"
+
+[[engines]]
+name = "gemini"
+provider = "gemini"
+model = "gemini-2.5-flash"
+
+[[engines]]
+name = "claude"
+provider = "anthropic"
+model = "claude-sonnet-4-5"
+
+[settings]
+samples = 2        # answers vary; ask each prompt more than once
+concurrency = 4
+database = "citewise.db"
