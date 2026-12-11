@@ -37,6 +37,12 @@ the same signal from your own machine or CI, with your own API keys:
 - **Who is winning?** A leaderboard and share of voice against the competitors you choose.
 - **What should you do?** A prioritised list: content gaps, sites to get featured on, engines that ignore you.
 
+### Who it's for
+
+- SEO, AEO and GEO teams who need AI search visibility tracking without per-seat SaaS fees.
+- Founders and marketers who want to know whether ChatGPT, Claude, Gemini and Perplexity mention and cite their brand — and which competitors win instead.
+- Agencies reporting share of voice in AI answers from data they own, in one SQLite file.
+
 ## ✨ Features
 
 | | |
@@ -179,6 +185,28 @@ Run collections in the same container with `docker run --rm -v $PWD:/work -w /wo
 Copy [`examples/weekly-github-action.yml`](examples/weekly-github-action.yml) into your repo, add your keys as secrets,
 and every Monday's report lands in the Actions job summary.
 
+## ❓ FAQ
+
+### How do I track whether ChatGPT mentions my brand?
+
+Define your brand, competitors and the prompts buyers actually ask in `citewise.toml`, add your own API keys, and run `citewise run`. Citewise asks every configured engine, then reports mention rate, position, citations, tone and share of voice. Try `citewise demo` first — it needs no keys.
+
+### Which AI search engines does it support?
+
+Six engine types: OpenAI, Anthropic, Gemini, Perplexity, Ollama, and any OpenAI-compatible API such as OpenRouter, Groq or vLLM. Where an API offers built-in web search or grounding, Citewise uses it, so you measure answers with live sources rather than model memory alone.
+
+### How is the visibility score calculated?
+
+Transparently — the formula is documented in [docs/scoring.md](docs/scoring.md), combining mention and citation rates, position, list rank and tone into a 0-100 score per engine and topic. No black box.
+
+### What does it cost to run?
+
+The software is free and self-hosted; you pay only your own API usage for the prompts, engines and samples you configure. Local models through Ollama cost nothing per run.
+
+### Can I track AI visibility weekly in CI?
+
+Yes. Copy [`examples/weekly-github-action.yml`](examples/weekly-github-action.yml), add keys as secrets, and each report lands in the Actions job summary. `citewise compare` shows prompts won and lost between runs.
+
 ## 🛠️ Development
 
 ```bash
@@ -209,3 +237,9 @@ If Citewise helps you, a ⭐ helps others find it.
 
 <sub>Citewise is an independent open-source project and is not affiliated with OpenAI, Anthropic, Google or Perplexity.
 Product names are trademarks of their owners.</sub>
+
+## Related projects
+
+- [crawlsight](https://github.com/Crynge/crawlsight) — audit whether AI crawlers can reach, read and quote your site in the first place: robots.txt, llms.txt, structured data and rendering.
+
+Fix the plumbing with Crawlsight, measure the mentions with Citewise. If that stack helps you, a star or fork helps other AEO/GEO teams find it.
