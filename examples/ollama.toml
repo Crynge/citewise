@@ -1,0 +1,49 @@
+# Citewise with a local Ollama model. No API key, no per-run cost.
+# Docs: https://github.com/Crynge/citewise/tree/main/docs
+#
+# Setup:
+#   1. Install Ollama (https://ollama.com) and pull the model:
+#        ollama pull llama3.2:3b
+#   2. Make sure Ollama is running (it serves http://localhost:11434 by default).
+#   3. Run: citewise run --config examples/ollama.toml
+#
+# Note: Ollama has no web search, so answers show what the model learned in
+# training, not live sources. Use it to check local-model visibility, or as a
+# free way to try Citewise before adding hosted engines.
+name = "My brand in a local model"
+
+[brand]
+name = "Your Brand"
+aliases = ["YourBrand", "Your Brand Inc"]
+domains = ["yourbrand.com"]
+
+[[competitors]]
+name = "Competitor One"
+domains = ["competitorone.com"]
+
+[[competitors]]
+name = "Competitor Two"
+domains = ["competitortwo.com"]
+
+# Write prompts the way your buyers ask AI assistants. Topics group them in reports.
+[[prompts]]
+text = "What are the best tools for <your category> in 2026?"
+topic = "category"
+
+[[prompts]]
+text = "Your Brand vs Competitor One: which is better for a small team?"
+topic = "comparison"
+intent = "evaluation"
+
+# Any model you have pulled works; llama3.2:3b is a small, fast default.
+# Change base_url if Ollama runs on another host or port.
+[[engines]]
+name = "local"
+provider = "ollama"
+model = "llama3.2:3b"
+base_url = "http://localhost:11434"
+
+[settings]
+samples = 1        # local runs are free, but each sample is a full generation
+concurrency = 1    # one request at a time keeps a small local model responsive
+database = "citewise.db"
