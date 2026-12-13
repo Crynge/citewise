@@ -31,9 +31,14 @@ api_key_env = "OPENROUTER_API_KEY"
 [[engines]]
 name = "local"
 provider = "ollama"
-model = "qwen2.5"
+model = "llama3.2:3b"
 base_url = "http://localhost:11434"
 ```
+
+A complete, runnable local-only project file is in
+[`examples/ollama.toml`](../examples/ollama.toml): pull the model with
+`ollama pull llama3.2:3b`, then run `citewise run --config examples/ollama.toml`.
+No API key is needed.
 
 ## Cost
 
