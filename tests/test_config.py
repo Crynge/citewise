@@ -43,3 +43,14 @@ def test_example_file_parses(tmp_path):
 def test_missing_file(tmp_path):
     with pytest.raises(ConfigError, match="does not exist"):
         load_project(tmp_path / "nope.toml")
+
+
+def test_ollama_example_file_parses():
+    from pathlib import Path
+
+    proj = load_project(Path(__file__).parent.parent / "examples" / "ollama.toml")
+    assert len(proj.engines) == 1
+    engine = proj.engines[0]
+    assert engine.provider == "ollama"
+    assert engine.model == "llama3.2:3b"
+    assert engine.base_url == "http://localhost:11434"
